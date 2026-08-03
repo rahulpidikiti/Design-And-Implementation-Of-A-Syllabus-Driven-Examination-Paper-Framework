@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 📄 QPGen — Syllabus-Based Question Paper Generator
 
 A Django-based web application that automatically generates structured examination question papers from uploaded syllabus PDFs. Built as a major project for Computer Science & Engineering at Dhanalakshmi Srinivasan University.
@@ -171,3 +172,7 @@ This project is developed for academic purposes at Dhanalakshmi Srinivasan Unive
 - ReportLab — https://www.reportlab.com
 - Tesseract OCR — https://github.com/tesseract-ocr/tesseract
 - Bootstrap 5 — https://getbootstrap.com
+=======
+# Design-And-Implementation-Of-A-Syllabus-Driven-Examination-Paper-Framework
+Syllabus-Based Question Paper Generator
+>>>>>>> 5945d4c96519f8d1b7b5f6a289f0ee259fda6e15
