@@ -1,0 +1,139 @@
+{% extends 'generator/base.html' %}
+{% block title %}Dashboard - QPGen{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Stats Row -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <div style="font-size:2rem; color:var(--accent)">{{ syllabi.count }}</div>
+            <div class="text-muted">Syllabus Uploaded</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <div style="font-size:2rem; color:#2ecc71">{{ recent_papers|length }}</div>
+            <div class="text-muted">Recent Papers</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- Syllabus Card -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-book"></i> Uploaded Syllabus</span>
+                <a href="{% url 'upload_syllabus' %}" class="btn btn-sm btn-light">
+                    <i class="bi bi-plus"></i> Upload
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if syllabi %}
+                <ul class="list-group list-group-flush">
+                    {% for s in syllabi %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <div>
+                            <strong>{{ s.title }}</strong>
+                            {% if s.subject_code %}
+                            <span class="badge bg-secondary ms-1">{{ s.subject_code }}</span>
+                            {% endif %}
+                            <div class="text-muted small mt-1">
+                                <i class="bi bi-diagram-3"></i> {{ s.units.count }} units
+                                &bull;
+                                <i class="bi bi-calendar"></i> {{ s.uploaded_at|date:"d M Y" }}
+                            </div>
+                        </div>
+                        <div class="d-flex gap-1 flex-wrap justify-content-end">
+                            <a href="{% url 'syllabus_detail' s.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            <a href="{% url 'generate_paper' s.pk %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-lightning"></i> Generate
+                            </a>
+                            <form method="post" action="{% url 'delete_syllabus' s.pk %}" class="d-inline"
+                                onsubmit="return confirm('Delete syllabus \'{{ s.title }}\'?\nThis will also delete all its generated papers.')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Syllabus">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center text-muted p-5">
+                    <i class="bi bi-inbox" style="font-size:2rem;"></i>
+                    <div class="mt-2">No syllabus uploaded yet.</div>
+                    <a href="{% url 'upload_syllabus' %}" class="btn btn-primary btn-sm mt-2">
+                        <i class="bi bi-upload"></i> Upload your first syllabus
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Papers Card -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-earmark-text"></i> Recent Papers</span>
+                <a href="{% url 'all_papers' %}" class="btn btn-sm btn-light">
+                    <i class="bi bi-list"></i> View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_papers %}
+                <ul class="list-group list-group-flush">
+                    {% for p in recent_papers %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <div>
+                            <strong>{{ p.title }}</strong>
+                            <div class="text-muted small mt-1">
+                                <i class="bi bi-journal"></i> {{ p.exam_type }}
+                                &bull;
+                                <i class="bi bi-hash"></i> {{ p.total_marks }} Marks
+                                &bull;
+                                <i class="bi bi-calendar"></i> {{ p.created_at|date:"d M Y" }}
+                            </div>
+                        </div>
+                        <div class="d-flex gap-1 flex-wrap justify-content-end">
+                            <a href="{% url 'paper_preview' p.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Preview
+                            </a>
+                            <a href="{% url 'download_pdf' p.pk %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-download"></i> PDF
+                            </a>
+                            <form method="post" action="{% url 'delete_paper' p.pk %}" class="d-inline"
+                                onsubmit="return confirm('Delete paper \'{{ p.title }}\'?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Paper">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center text-muted p-5">
+                    <i class="bi bi-file-earmark-x" style="font-size:2rem;"></i>
+                    <div class="mt-2">No papers generated yet.</div>
+                    {% if syllabi %}
+                    <a href="{% url 'generate_paper' syllabi.first.pk %}" class="btn btn-primary btn-sm mt-2">
+                        <i class="bi bi-lightning"></i> Generate your first paper
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

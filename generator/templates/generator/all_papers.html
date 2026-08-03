@@ -1,0 +1,50 @@
+{% extends 'generator/base.html' %}
+{% block title %}My Papers{% endblock %}
+{% block page_title %}All Generated Papers{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        {% if papers %}
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Title</th>
+                    <th>Exam Type</th>
+                    <th>Marks</th>
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in papers %}
+                <tr>
+                    <td>{{ p.title }}</td>
+                    <td>{{ p.exam_type }}</td>
+                    <td>{{ p.total_marks }}</td>
+                    <td>{{ p.syllabus.title }}</td>
+                    <td>{{ p.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <a href="{% url 'paper_preview' p.pk %}" class="btn btn-sm btn-outline-primary">Preview</a>
+                        <a href="{% url 'download_pdf' p.pk %}" class="btn btn-sm btn-primary">PDF</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center text-muted p-5">No papers yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+```
+
+---
+
+## `requirements.txt`
+```
+django>=4.2
+PyMuPDF
+reportlab
+Pillow

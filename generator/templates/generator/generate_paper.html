@@ -1,0 +1,361 @@
+{% extends 'generator/base.html' %}
+{% block title %}Generate Paper - QPGen{% endblock %}
+{% block page_title %}Generate Question Paper{% endblock %}
+
+{% block content %}
+<form method="post" id="generateForm">
+    {% csrf_token %}
+    <div class="row g-4">
+
+        <!-- ── Left Column ─────────────────────────────────────────────── -->
+        <div class="col-md-6">
+
+            <!-- Exam Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-clipboard"></i> Exam Details
+                </div>
+                <div class="card-body">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Paper Title <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="title" class="form-control"
+                            placeholder="e.g. Cloud Computing - Nov 2025" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Exam Type</label>
+                        <select name="exam_type" class="form-select">
+                            <option value="End Semester Exam">End Semester Exam</option>
+                            <option value="Mid Semester Exam">Mid Semester Exam</option>
+                            <option value="Internal Assessment">Internal Assessment</option>
+                            <option value="Unit Test">Unit Test</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label fw-semibold">Total Marks</label>
+                            <input type="number" name="total_marks" class="form-control" value="100" min="10" max="500"
+                                required>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label fw-semibold">Duration (hrs)</label>
+                            <input type="number" name="duration_hours" class="form-control" value="3" min="1" max="6"
+                                required>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Unit Weightage -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-sliders"></i> Unit Weightage
+                </div>
+                <div class="card-body">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mode</label>
+                        <select name="weightage_mode" class="form-select" id="weightage_mode">
+                            <option value="equal">Equal Weightage</option>
+                            <option value="auto">Auto Weightage (by topic count)</option>
+                            <option value="custom">Custom Weightage</option>
+                        </select>
+                    </div>
+
+                    <!-- Custom Weightage -->
+                    <div id="customWeightageDiv" style="display:none;">
+                        <label class="form-label fw-semibold">Custom Weights (%)</label>
+                        {% for unit in units %}
+                        <div class="d-flex align-items-center mb-2 gap-2">
+                            <span class="small text-muted" style="min-width:190px;">
+                                Unit {{ unit.unit_number }}: {{ unit.unit_name|truncatechars:22 }}
+                            </span>
+                            <input type="number" name="custom_weight_{{ unit.unit_number }}"
+                                class="form-control form-control-sm" value="{{ unit.topic_count }}" min="0">
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── Right Column ────────────────────────────────────────────── -->
+        <div class="col-md-6">
+
+            <!-- Bloom's Taxonomy -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-diagram-3"></i> Bloom's Taxonomy Distribution (%)
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Remember</label>
+                            <div class="input-group">
+                                <input type="number" name="bloom_remember" class="form-control" value="20" min="0"
+                                    max="100">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Understand</label>
+                            <div class="input-group">
+                                <input type="number" name="bloom_understand" class="form-control" value="20" min="0"
+                                    max="100">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Apply</label>
+                            <div class="input-group">
+                                <input type="number" name="bloom_apply" class="form-control" value="20" min="0"
+                                    max="100">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Analyze</label>
+                            <div class="input-group">
+                                <input type="number" name="bloom_analyze" class="form-control" value="15" min="0"
+                                    max="100">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Evaluate</label>
+                            <div class="input-group">
+                                <input type="number" name="bloom_evaluate" class="form-control" value="15" min="0"
+                                    max="100">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Create</label>
+                            <div class="input-group">
+                                <input type="number" name="bloom_create" class="form-control" value="10" min="0"
+                                    max="100">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="text-muted small mt-3">
+                        <i class="bi bi-info-circle"></i>
+                        Values are percentages. Don't need to sum to 100.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exam Sections -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-list-ol"></i> Exam Sections</span>
+                    <button type="button" class="btn btn-sm btn-light" onclick="addSection()">
+                        <i class="bi bi-plus-circle"></i> Add Section
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0" id="sectionsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3" style="width:35%;">Section Name</th>
+                                <th style="width:18%;">Marks/Q</th>
+                                <th style="width:18%;">No. of Qs</th>
+                                <th class="text-center" style="width:18%;"
+                                    title="Show 2 questions per unit — student answers any one">
+                                    Either/Or
+                                    <i class="bi bi-info-circle text-muted" style="font-size:11px;"
+                                        data-bs-toggle="tooltip"
+                                        title="Enable to show 2 questions per unit. Student answers any ONE.">
+                                    </i>
+                                </th>
+                                <th style="width:11%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="sectionsBody">
+
+                            <!-- Part A — default no OR -->
+                            <tr>
+                                <td class="ps-3">
+                                    <input type="text" name="section_name_0" class="form-control form-control-sm"
+                                        value="Part A" placeholder="Section Name">
+                                </td>
+                                <td>
+                                    <input type="number" name="marks_per_q_0" class="form-control form-control-sm"
+                                        value="2" min="1">
+                                </td>
+                                <td>
+                                    <input type="number" name="num_questions_0" class="form-control form-control-sm"
+                                        value="10" min="1">
+                                </td>
+                                <td class="text-center align-middle">
+                                    <div class="form-check form-switch d-flex justify-content-center mb-0">
+                                        <input class="form-check-input" type="checkbox" name="or_format_0"
+                                            title="Either/Or format">
+                                    </div>
+                                </td>
+                                <td class="text-center align-middle">
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                        onclick="removeSection(this)" title="Remove section">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Part B — default OR enabled -->
+                            <tr>
+                                <td class="ps-3">
+                                    <input type="text" name="section_name_1" class="form-control form-control-sm"
+                                        value="Part B" placeholder="Section Name">
+                                </td>
+                                <td>
+                                    <input type="number" name="marks_per_q_1" class="form-control form-control-sm"
+                                        value="13" min="1">
+                                </td>
+                                <td>
+                                    <input type="number" name="num_questions_1" class="form-control form-control-sm"
+                                        value="5" min="1">
+                                </td>
+                                <td class="text-center align-middle">
+                                    <div class="form-check form-switch d-flex justify-content-center mb-0">
+                                        <input class="form-check-input" type="checkbox" name="or_format_1"
+                                            title="Either/Or format" checked>
+                                    </div>
+                                </td>
+                                <td class="text-center align-middle">
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                        onclick="removeSection(this)" title="Remove section">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                    <!-- Legend -->
+                    <div class="px-3 py-2 text-muted small border-top">
+                        <i class="bi bi-toggle-on text-success"></i>
+                        <strong>Either/Or ON</strong> — 2 questions per unit shown, student answers any one.
+                        &nbsp;|&nbsp;
+                        <i class="bi bi-toggle-off"></i>
+                        <strong>Either/Or OFF</strong> — normal question listing.
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="text-center mt-2 mb-5">
+        <button type="submit" class="btn btn-primary btn-lg px-5">
+            <i class="bi bi-lightning-fill"></i> Generate Question Paper
+        </button>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg px-4 ms-2">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let sectionCount = 2;
+
+    // ── Add new section row ───────────────────────────────────────────
+    function addSection() {
+        const tbody = document.getElementById('sectionsBody');
+        const row = document.createElement('tr');
+        row.innerHTML = `
+      <td class="ps-3">
+        <input type="text"
+               name="section_name_${sectionCount}"
+               class="form-control form-control-sm"
+               placeholder="e.g. Part C">
+      </td>
+      <td>
+        <input type="number"
+               name="marks_per_q_${sectionCount}"
+               class="form-control form-control-sm"
+               value="5" min="1">
+      </td>
+      <td>
+        <input type="number"
+               name="num_questions_${sectionCount}"
+               class="form-control form-control-sm"
+               value="5" min="1">
+      </td>
+      <td class="text-center align-middle">
+        <div class="form-check form-switch d-flex justify-content-center mb-0">
+          <input class="form-check-input"
+                 type="checkbox"
+                 name="or_format_${sectionCount}"
+                 title="Either/Or format">
+        </div>
+      </td>
+      <td class="text-center align-middle">
+        <button type="button"
+                class="btn btn-sm btn-outline-danger"
+                onclick="removeSection(this)"
+                title="Remove section">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </td>
+    `;
+        tbody.appendChild(row);
+        sectionCount++;
+        reindexSections();
+    }
+
+    // ── Remove section row ────────────────────────────────────────────
+    function removeSection(btn) {
+        const tbody = document.getElementById('sectionsBody');
+        if (tbody.rows.length <= 1) {
+            alert('At least one section is required.');
+            return;
+        }
+        btn.closest('tr').remove();
+        reindexSections();
+    }
+
+    // ── Reindex all section rows after add/remove ─────────────────────
+    function reindexSections() {
+        const rows = document.querySelectorAll('#sectionsBody tr');
+        rows.forEach((row, index) => {
+            row.querySelector('input[name^="section_name"]').name = `section_name_${index}`;
+            row.querySelector('input[name^="marks_per_q"]').name = `marks_per_q_${index}`;
+            row.querySelector('input[name^="num_questions"]').name = `num_questions_${index}`;
+            row.querySelector('input[name^="or_format"]').name = `or_format_${index}`;
+        });
+        sectionCount = rows.length;
+    }
+
+    // ── Show/hide custom weightage ────────────────────────────────────
+    document.getElementById('weightage_mode').addEventListener('change', function () {
+        document.getElementById('customWeightageDiv').style.display =
+            this.value === 'custom' ? 'block' : 'none';
+    });
+
+    // ── Bootstrap tooltips ────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function () {
+        const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        tooltips.forEach(el => new bootstrap.Tooltip(el));
+    });
+</script>
+{% endblock %}

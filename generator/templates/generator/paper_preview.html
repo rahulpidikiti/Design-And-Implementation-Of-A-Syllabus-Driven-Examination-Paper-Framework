@@ -1,0 +1,158 @@
+{% extends 'generator/base.html' %}
+{% block title %}Preview: {{ qp.title }}{% endblock %}
+{% block page_title %}Question Paper Preview{% endblock %}
+
+{% block content %}
+
+<!-- Top Bar -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="mb-1">{{ qp.title }}</h5>
+        <span class="text-muted small">
+            {{ qp.exam_type }} &nbsp;|&nbsp;
+            {{ qp.total_marks }} Marks &nbsp;|&nbsp;
+            {{ qp.duration_hours }} Hours
+        </span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'download_pdf' qp.pk %}" class="btn btn-primary">
+            <i class="bi bi-download"></i> Download PDF
+        </a>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<!-- Paper Preview Card -->
+<div class="card">
+    <div class="card-body p-4" style="font-family: 'Times New Roman', serif;">
+
+        <!-- Paper Header -->
+        <div class="text-center mb-4">
+            <h5 class="fw-bold">Dhanalakshmi Srinivasan University</h5>
+            <h6>
+                {{ paper_data.title }}
+                {% if paper_data.subject_code %}
+                &nbsp;|&nbsp; {{ paper_data.subject_code }}
+                {% endif %}
+            </h6>
+            <div>
+                {{ qp.exam_type }} &nbsp;|&nbsp;
+                Duration: {{ qp.duration_hours }} Hours &nbsp;|&nbsp;
+                Max Marks: {{ qp.total_marks }}
+            </div>
+            <hr style="border: 1.5px solid #1a1a2e;">
+            <em style="font-size:0.9rem;">
+                Answer ALL questions. Each question carries marks as indicated.
+            </em>
+        </div>
+
+        <!-- Sections -->
+        {% for section in paper_data.sections %}
+
+        <!-- Section Header -->
+        <div class="text-center fw-bold mt-4 mb-3" style="text-decoration:underline; font-size:1.05rem;">
+            {{ section.name }} ({{ section.total_marks }} Marks)
+        </div>
+
+        {% if section.or_format %}
+
+        <!-- ── Either/Or Format ─────────────────────────────────── -->
+        {% for group in section.or_groups %}
+        <div class="mb-3">
+            <table class="w-100" style="border-collapse:collapse;">
+
+                <!-- Question (a) -->
+                <tr>
+                    <td style="width:35px; vertical-align:top; padding-top:4px;">
+                        <strong>{{ forloop.counter }}.</strong>
+                    </td>
+                    <td style="vertical-align:top; padding-top:4px;">
+                        <span class="text-muted">(a)</span>
+                        {{ group.question_a.question_text }}
+                    </td>
+                    <td style="width:110px; text-align:right; vertical-align:top; padding-top:4px;">
+                        <strong>[{{ group.marks }} M]</strong><br>
+                        <span class="badge bg-secondary badge-bloom">
+                            {{ group.question_a.bloom_level }}
+                        </span><br>
+                        <small class="text-muted">Unit {{ group.unit_number }}</small>
+                    </td>
+                </tr>
+
+                <!-- OR divider -->
+                <tr>
+                    <td></td>
+                    <td colspan="2" class="text-center py-2">
+                        <span style="
+                  display: inline-block;
+                  border: 1.5px solid #1a1a2e;
+                  border-radius: 20px;
+                  padding: 2px 20px;
+                  font-weight: bold;
+                  font-size: 0.85rem;
+                  letter-spacing: 2px;
+                  color: #1a1a2e;
+                ">
+                            (OR)
+                        </span>
+                    </td>
+                </tr>
+
+                <!-- Question (b) -->
+                <tr>
+                    <td style="vertical-align:top; padding-top:4px;"></td>
+                    <td style="vertical-align:top; padding-top:4px;">
+                        <span class="text-muted">(b)</span>
+                        {{ group.question_b.question_text }}
+                    </td>
+                    <td style="width:110px; text-align:right; vertical-align:top; padding-top:4px;">
+                        <strong>[{{ group.marks }} M]</strong><br>
+                        <span class="badge bg-secondary badge-bloom">
+                            {{ group.question_b.bloom_level }}
+                        </span><br>
+                        <small class="text-muted">Unit {{ group.unit_number }}</small>
+                    </td>
+                </tr>
+
+            </table>
+
+            <!-- Dashed separator between groups -->
+            {% if not forloop.last %}
+            <hr style="border-style: dashed; border-color: #ccc; margin: 10px 0;">
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% else %}
+
+        <!-- ── Normal Format ────────────────────────────────────── -->
+        <table class="table table-borderless table-sm">
+            {% for q in section.questions %}
+            <tr>
+                <td style="width:35px; vertical-align:top;">
+                    <strong>{{ forloop.counter }}.</strong>
+                </td>
+                <td style="vertical-align:top;">
+                    {{ q.question_text }}
+                </td>
+                <td style="width:110px; text-align:right; vertical-align:top;">
+                    <strong>[{{ q.marks }} M]</strong><br>
+                    <span class="badge bg-secondary badge-bloom">
+                        {{ q.bloom_level }}
+                    </span><br>
+                    <small class="text-muted">Unit {{ q.unit_number }}</small>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        {% endif %}
+
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}
